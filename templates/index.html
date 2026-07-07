@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocketChat</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body{
+            background:#f5efe2;
+            background-image:
+                radial-gradient(circle at 1px 1px,#d8c9aa 1px,transparent 0);
+            background-size:24px 24px;
+            font-family:"Trebuchet MS",sans-serif;
+        }
+
+        .retro-card{
+            background:#fffaf0;
+            border:3px solid #2d2d2d;
+            box-shadow:6px 6px 0 #2d2d2d;
+        }
+
+        .retro-btn{
+            background:#ffd447;
+            border:2px solid #2d2d2d;
+            box-shadow:3px 3px 0 #2d2d2d;
+            transition:.12s;
+        }
+
+        .retro-btn:hover{
+            transform:translate(2px,2px);
+            box-shadow:1px 1px 0 #2d2d2d;
+        }
+
+        .retro-btn-blue{
+            background:#8ed6ff;
+        }
+
+        .retro-btn-green{
+            background:#8fe388;
+        }
+
+        .feature-card{
+            transition:.15s;
+        }
+
+        .feature-card:hover{
+            transform:translateY(-4px);
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="max-w-6xl mx-auto px-6 py-8">
+
+    <!-- Header -->
+     
+
+    <div class="retro-card rounded-xl p-5 flex justify-between items-center">
+
+        <div class="flex items-center gap-4">
+
+            <div class="w-16 h-16 rounded-xl bg-yellow-300 border-2 border-black flex items-center justify-center">
+                <i class="ph-fill ph-chat-circle-dots text-4xl text-orange-600"></i>
+            </div>
+
+            <div>
+
+                <h1 class="text-4xl font-black">
+                    SocketChat
+                </h1>
+
+                <p class="text-gray-700">
+                    Simple rooms. Real-time conversations.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="flex gap-3">
+
+            <a href="{{ url_for('auth.login') }}"
+               class="retro-btn retro-btn-blue rounded-lg px-5 py-3 font-bold">
+
+                Login
+
+            </a>
+
+            <a href="{{ url_for('main.dashboard') }}"
+               class="retro-btn retro-btn-green rounded-lg px-5 py-3 font-bold">
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Hero -->
+
+    <div class="grid lg:grid-cols-2 gap-8 mt-10 items-center">
+
+        <div>
+
+            <h2 class="text-5xl font-black leading-tight">
+
+                Chat without
+                <span class="bg-yellow-300 px-2 border-2 border-black">distractions.</span>
+
+            </h2>
+
+            <p class="mt-6 text-lg text-gray-700 leading-relaxed">
+
+                Create public rooms, join conversations, and chat in real time.
+                SocketChat keeps things simple and focused on messaging.
+
+            </p>
+
+            <div class="flex gap-4 mt-8">
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="retro-btn rounded-lg px-6 py-4 font-bold">
+
+                    <i class="ph-fill ph-sign-in mr-1"></i>
+                    Get Started
+
+                </a>
+
+                <a href="{{ url_for('main.dashboard') }}"
+                   class="retro-btn retro-btn-blue rounded-lg px-6 py-4 font-bold">
+
+                    <i class="ph-fill ph-chat-circle mr-1"></i>
+                    Open Dashboard
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Illustration -->
+
+        <div class="retro-card rounded-2xl p-8">
+
+            <div class="space-y-4">
+
+                <div class="retro-card rounded-lg p-4 bg-white">
+
+                    <div class="flex items-center gap-3">
+
+                        <div class="w-10 h-10 rounded-full bg-red-200 border-2 border-black flex items-center justify-center">
+
+                            <i class="ph-fill ph-user"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="font-bold">
+                                Create a Room
+                            </div>
+
+                            <div class="text-sm text-gray-600">
+                                Start a new conversation.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="retro-card rounded-lg p-4 bg-white">
+
+                    <div class="flex items-center gap-3">
+
+                        <div class="w-10 h-10 rounded-full bg-green-200 border-2 border-black flex items-center justify-center">
+
+                            <i class="ph-fill ph-users-three"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="font-bold">
+                                Join a Room
+                            </div>
+
+                            <div class="text-sm text-gray-600">
+                                Become part of an existing conversation.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="retro-card rounded-lg p-4 bg-white">
+
+                    <div class="flex items-center gap-3">
+
+                        <div class="w-10 h-10 rounded-full bg-blue-200 border-2 border-black flex items-center justify-center">
+
+                            <i class="ph-fill ph-paper-plane-tilt"></i>
+
+                        </div>
+
+                        <div>
+
+                            <div class="font-bold">
+                                Start Chatting
+                            </div>
+
+                            <div class="text-sm text-gray-600">
+                                Messages are delivered instantly using WebSockets.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Features -->
+
+    <div class="grid md:grid-cols-3 gap-6 mt-14">
+
+        <div class="retro-card feature-card rounded-xl p-6">
+
+            <i class="ph-fill ph-chat-circle text-4xl text-orange-500"></i>
+
+            <h3 class="font-black text-xl mt-4">
+                Create Rooms
+            </h3>
+
+            <p class="mt-2 text-gray-700">
+                Start your own room whenever you want and invite others to join.
+            </p>
+
+        </div>
+
+        <div class="retro-card feature-card rounded-xl p-6">
+
+            <i class="ph-fill ph-users text-4xl text-green-600"></i>
+
+            <h3 class="font-black text-xl mt-4">
+                Join Conversations
+            </h3>
+
+            <p class="mt-2 text-gray-700">
+                Browse available rooms and become a member with a single click.
+            </p>
+
+        </div>
+
+        <div class="retro-card feature-card rounded-xl p-6">
+
+            <i class="ph-fill ph-lightning text-4xl text-indigo-600"></i>
+
+            <h3 class="font-black text-xl mt-4">
+                Real-Time Messaging
+            </h3>
+
+            <p class="mt-2 text-gray-700">
+                Built with Flask-SocketIO for instant communication.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+
+    <div class="mt-14 retro-card rounded-xl p-5 flex justify-between items-center">
+
+        <div class="font-bold">
+            💬 SocketChat
+        </div>
+
+        <div class="text-gray-600 text-sm">
+
+            Built with Flask • Flask-SocketIO • TailwindCSS
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

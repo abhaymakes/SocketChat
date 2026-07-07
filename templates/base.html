@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SocketChat{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body{
+            background:#f5efe2;
+            background-image:
+                radial-gradient(circle at 1px 1px,#d8c9aa 1px,transparent 0);
+            background-size:24px 24px;
+            font-family:"Trebuchet MS",sans-serif;
+        }
+
+        .retro-card{
+            background:#fffaf0;
+            border:3px solid #2d2d2d;
+            box-shadow:6px 6px 0 #2d2d2d;
+        }
+
+        .retro-btn{
+            background:#ffd447;
+            border:2px solid #2d2d2d;
+            box-shadow:3px 3px 0 #2d2d2d;
+            transition:.12s;
+        }
+
+        .retro-btn:hover{
+            transform:translate(2px,2px);
+            box-shadow:1px 1px 0 #2d2d2d;
+        }
+
+        .retro-input{
+            background:white;
+            border:2px solid #2d2d2d;
+        }
+
+        .retro-input:focus{
+            outline:none;
+            background:#fff8de;
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<nav class="retro-card rounded-xl mx-6 mt-6 px-6 py-4 flex justify-between items-center">
+
+    <a href="{{ url_for('main.index') }}"
+       class="text-2xl font-black">
+
+        <i class="ph-fill ph-chat-circle-dots text-orange-500"></i>
+
+        SocketChat
+
+    </a>
+
+    <div class="flex items-center gap-3">
+
+        {% if current_user.is_authenticated %}
+
+            <span class="font-bold hidden md:block">
+
+                {{ current_user.name }}
+
+            </span>
+
+            <a href="{{ url_for('main.dashboard') }}"
+               class="retro-btn rounded-lg px-4 py-2">
+
+                Dashboard
+
+            </a>
+
+            <a href="{{ url_for('auth.logout') }}"
+               class="retro-btn bg-red-300 rounded-lg px-4 py-2">
+
+                Logout
+
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('auth.login') }}"
+               class="retro-btn rounded-lg px-4 py-2">
+
+                Login
+
+            </a>
+
+            <a href="{{ url_for('auth.register') }}"
+               class="retro-btn bg-sky-200 rounded-lg px-4 py-2">
+
+                Register
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+
+<div class="max-w-lg mx-auto mt-6 w-full px-6">
+
+    {% for message in messages %}
+
+    <div class="retro-card rounded-lg p-4 bg-red-200 mb-3">
+
+        {{ message }}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+{% endwith %}
+
+<main class="flex-1">
+
+{% block content %}
+
+{% endblock %}
+
+</main>
+
+</body>
+
+</html>

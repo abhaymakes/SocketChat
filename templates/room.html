@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="retro-panel p-6">
+        <!-- Room Header -->
+        <div class="flex items-center justify-between mb-6 pb-4 border-b-4 border-black">
+            <div>
+                <h1 class="text-3xl font-bold retro-title">{{ room.room_name }}</h1>
+                <p class="text-sm text-gray-600">Created by {{ room.creator.name }}</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{{ url_for('main.dashboard') }}" class="retro-btn retro-btn-secondary">
+                    <i class="ph ph-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Sidebar - Members -->
+            <div class="lg:w-1/4">
+                <div class="retro-panel p-4">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="ph ph-users"></i> Members
+                    </h3>
+                    <div class="members-list space-y-2">
+                        <div class="members-header font-bold text-sm text-gray-600 mb-2">
+                            Online
+                        </div>
+                        {% for member in room.members %}
+                            <div class="member-item flex items-center gap-2 p-2 retro-card rounded" data-user-id="{{ member.id }}">
+                                <span class="status-dot online"></span>
+                                <span class="member-name">
+                                    {{ member.name }}
+                                    {% if member.id == room.creator.id %}
+                                        <span class="text-xs bg-yellow-400 px-2 py-0.5 rounded ml-1">Owner</span>
+                                    {% endif %}
+                                    {% if member.id == current_user.id %}
+                                        <span class="text-xs bg-sky-400 px-2 py-0.5 rounded ml-1">You</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Chat Area -->
+            <div class="lg:w-3/4">
+                <div class="retro-panel p-4">
+                    <!-- Message List -->
+                    <div class="message-list h-[500px] overflow-y-auto mb-4 space-y-2 retro-scroll">
+                        {% for message in messages %}
+                            {% if message.is_system %}
+                                <div class="message-system text-center text-sm text-gray-600 py-1">
+                                    <span>{{ message.content }}</span>
+                                    {% if message.created_at %}
+                                        <span class="text-xs text-gray-400 ml-2">
+                                            {{ message.created_at.strftime('%H:%M') }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                {% set is_own = message.user_id == current_user.id %}
+                                <div class="message {% if is_own %}message-own{% else %}message-other{% endif %}" data-message-id="{{ message.id }}">
+                                    <div class="message-content-wrapper">
+                                        {% if not is_own %}
+                                            <div class="message-header text-sm font-semibold text-gray-700 mb-0.5">
+                                                {{ message.user.name }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="message-bubble {% if is_own %}message-bubble-own{% else %}message-bubble-other{% endif %}">
+                                            {{ message.content }}
+                                            <span class="message-timestamp text-xs text-gray-500 ml-2">
+                                                {{ message.created_at.strftime('%H:%M') }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Typing Indicator (kept outside .message-list so it survives history re-renders, which clear that container's innerHTML) -->
+                    <div class="typing-indicator text-sm text-gray-500 italic hidden"></div>
+
+                    <!-- Message Input -->
+                    <div class="flex gap-2">
+                        <textarea id="message-input" 
+                                  rows="2" 
+                                  class="flex-1 retro-input p-3 resize-none"
+                                  placeholder="Type a message... (max 512 characters)"
+                                  maxlength="512"></textarea>
+                        <button id="send-button" class="retro-btn retro-btn-primary flex-shrink-0">
+                            <i class="ph ph-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">
+                        <span id="char-count">0</span> / 512 characters
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Meta data for JavaScript -->
+<meta name="room-id" content="{{ room.id }}">
+<meta name="user-id" content="{{ current_user.id }}">
+<meta name="user-name" content="{{ current_user.name }}">
+<meta name="session-token" content="{{ current_user.session_token }}">
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<script src="{{ url_for('static', filename='room.js') }}"></script>
+
+<style>
+.retro-panel {
+    background-color: #f5f0e8;
+    background-image: radial-gradient(circle, #d4c9b8 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 4px solid #2d1b0e;
+    box-shadow: 8px 8px 0 #2d1b0e;
+    border-radius: 12px;
+}
+
+.retro-title {
+    font-family: 'Courier New', monospace;
+    text-shadow: 2px 2px 0 #d4c9b8;
+}
+
+.retro-btn {
+    padding: 8px 20px;
+    border: 3px solid #2d1b0e;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: all 0.2s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.retro-btn-primary {
+    background-color: #fbbf24;
+    box-shadow: 4px 4px 0 #2d1b0e;
+}
+
+.retro-btn-primary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #2d1b0e;
+}
+
+.retro-btn-secondary {
+    background-color: #7dd3fc;
+    box-shadow: 4px 4px 0 #2d1b0e;
+}
+
+.retro-btn-secondary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #2d1b0e;
+}
+
+.retro-input {
+    background-color: #faf7f2;
+    border: 3px solid #2d1b0e;
+    border-radius: 8px;
+    box-shadow: inset 4px 4px 0 #d4c9b8;
+}
+
+.retro-input:focus {
+    outline: none;
+    border-color: #fbbf24;
+}
+
+.retro-card {
+    background-color: #faf7f2;
+    border: 2px solid #2d1b0e;
+}
+
+.retro-scroll::-webkit-scrollbar {
+    width: 10px;
+}
+
+.retro-scroll::-webkit-scrollbar-track {
+    background: #f5f0e8;
+    border: 2px solid #2d1b0e;
+}
+
+.retro-scroll::-webkit-scrollbar-thumb {
+    background: #d4c9b8;
+    border: 2px solid #2d1b0e;
+}
+
+.message {
+    display: flex;
+    margin-bottom: 4px;
+}
+
+.message-own {
+    justify-content: flex-end;
+}
+
+.message-content-wrapper {
+    max-width: 70%;
+}
+
+.message-bubble {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 2px solid #2d1b0e;
+    word-wrap: break-word;
+}
+
+.message-bubble-own {
+    background-color: #fbbf24;
+    border-bottom-right-radius: 4px;
+}
+
+.message-bubble-other {
+    background-color: #ffffff;
+    border-bottom-left-radius: 4px;
+}
+
+.message-header {
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.message-timestamp {
+    font-size: 10px;
+    color: #666;
+    margin-left: 8px;
+}
+
+.message-system {
+    text-align: center;
+    background-color: #e5e0d8;
+    border: 2px solid #2d1b0e;
+    border-radius: 8px;
+    padding: 4px 12px;
+    margin: 4px auto;
+    max-width: 80%;
+    font-size: 14px;
+    color: #4a3728;
+}
+
+.message-system-error {
+    background-color: #fecaca;
+    border-color: #dc2626;
+    color: #991b1b;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 2px solid #2d1b0e;
+}
+
+.status-dot.online {
+    background-color: #22c55e;
+}
+
+.status-dot.offline {
+    background-color: #9ca3af;
+}
+
+.member-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+}
+
+.member-badge {
+    font-size: 10px;
+    background: #7dd3fc;
+    padding: 0 8px;
+    border-radius: 12px;
+    border: 1px solid #2d1b0e;
+    margin-left: 4px;
+}
+
+.message-group {
+    margin-top: -4px;
+}
+
+.message-group .message-header {
+    display: none;
+}
+
+.typing-indicator {
+    padding: 4px 12px;
+    font-style: italic;
+    color: #6b7280;
+}
+</style>
+{% endblock %}

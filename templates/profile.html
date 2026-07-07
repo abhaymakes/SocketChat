@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocketChat • Profile</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body{
+            background:#f5efe2;
+            background-image:
+                radial-gradient(circle at 1px 1px,#d8c9aa 1px,transparent 0);
+            background-size:24px 24px;
+            font-family:"Trebuchet MS",sans-serif;
+        }
+
+        .retro-card{
+            background:#fffaf0;
+            border:3px solid #2d2d2d;
+            box-shadow:6px 6px 0 #2d2d2d;
+        }
+
+        .retro-btn{
+            border:2px solid #2d2d2d;
+            box-shadow:3px 3px 0 #2d2d2d;
+            transition:.12s;
+            font-weight:bold;
+        }
+
+        .retro-btn:hover{
+            transform:translate(2px,2px);
+            box-shadow:1px 1px 0 #2d2d2d;
+        }
+
+        .yellow{
+            background:#ffd447;
+        }
+
+        .blue{
+            background:#8fd4ff;
+        }
+
+        .red{
+            background:#ffb3b3;
+        }
+
+        .room:hover{
+            background:#fff3d4;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="max-w-7xl mx-auto p-8">
+
+    <!-- HEADER -->
+
+    <div class="retro-card rounded-xl p-5 flex justify-between items-center mb-8">
+
+        <div>
+
+            <h1 class="text-3xl font-black flex items-center gap-3">
+                <i class="ph-fill ph-user-circle text-blue-500"></i>
+                My Profile
+            </h1>
+
+            <p class="text-gray-600 mt-1">
+                Manage your account and your chat rooms.
+            </p>
+
+        </div>
+
+        <div class="flex gap-3">
+
+            <a href="{{ url_for('main.dashboard') }}"
+               class="retro-btn blue rounded-lg px-5 py-2">
+                <i class="ph ph-chat-circle"></i>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('auth.logout') }}"
+               class="retro-btn red rounded-lg px-5 py-2">
+                <i class="ph ph-sign-out"></i>
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-8">
+
+        <!-- LEFT -->
+
+        <div class="space-y-6">
+
+            <div class="retro-card rounded-xl p-6 text-center">
+
+                <div class="mx-auto w-24 h-24 rounded-full border-[3px] border-black bg-yellow-200 flex items-center justify-center text-5xl">
+
+                    {{ current_user.name[0].upper() }}
+
+                </div>
+
+                <h2 class="font-black text-2xl mt-4">
+                    {{ current_user.name }}
+                </h2>
+
+                <p class="text-gray-600">
+                    {{ current_user.email }}
+                </p>
+
+            </div>
+
+            <div class="retro-card rounded-xl p-5">
+
+                <h3 class="font-black text-lg mb-4">
+                    Account
+                </h3>
+
+                <div class="space-y-3 text-sm">
+
+                    <div class="flex justify-between">
+                        <span>Name</span>
+                        <b>{{ current_user.name }}</b>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span>Email</span>
+                        <b>{{ current_user.email }}</b>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span>Rooms Created</span>
+                        <b>{{ current_user.created_rooms|length }}</b>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span>Joined Rooms</span>
+                        <b>{{ current_user.memberships|length }}</b>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <span>Messages Sent</span>
+                        <b>{{ current_user.messages|length }}</b>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+
+        <div class="lg:col-span-2">
+
+            <div class="retro-card rounded-xl p-6">
+
+                <div class="flex justify-between items-center mb-6">
+
+                    <h2 class="font-black text-2xl">
+
+                        <i class="ph-fill ph-chat-circle-dots"></i>
+
+                        My Rooms
+
+                    </h2>
+
+                    <span class="text-sm text-gray-500">
+
+                        {{ current_user.created_rooms|length }} room(s)
+
+                    </span>
+
+                </div>
+
+                {% if current_user.created_rooms %}
+
+                <div class="space-y-4">
+
+                    {% for room in current_user.created_rooms %}
+
+                    <div class="room border-[2px] border-black rounded-xl p-5 flex justify-between items-center">
+
+                        <div>
+
+                            <h3 class="font-black text-lg">
+
+                                # {{ room.room_name }}
+
+                            </h3>
+
+                            <p class="text-sm text-gray-600 mt-1">
+
+                                {{ room.members|length }} member(s)
+
+                            </p>
+
+                        </div>
+
+                        <div class="flex gap-3">
+
+                            <a href="{{ url_for('room_manager.view_room',room_id=room.id) }}"
+                               class="retro-btn blue rounded-lg px-5 py-2">
+
+                                <i class="ph ph-chat-circle"></i>
+
+                                Open
+
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('room_manager.delete_room',room_id=room.id) }}"
+                                  onsubmit="return confirm('Delete this room permanently?');">
+
+                                <button
+                                    class="retro-btn red rounded-lg px-4 py-2">
+
+                                    <i class="ph ph-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="border-[3px] border-dashed border-black rounded-xl p-12 text-center">
+
+                    <i class="ph-fill ph-chat-circle-slash text-6xl text-gray-400"></i>
+
+                    <h3 class="font-black text-xl mt-4">
+
+                        No Rooms Created
+
+                    </h3>
+
+                    <p class="text-gray-600 mt-2">
+
+                        Create your first chat room from the dashboard.
+
+                    </p>
+
+                    <a href="{{ url_for('main.dashboard') }}"
+                       class="retro-btn yellow inline-block rounded-lg px-6 py-3 mt-5">
+
+                        Create a Room
+
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

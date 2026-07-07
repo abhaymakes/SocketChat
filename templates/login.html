@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocketChat • Login</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            background: #f5efe2;
+            background-image:
+                radial-gradient(circle at 1px 1px, #d8c9aa 1px, transparent 0);
+            background-size: 24px 24px;
+            font-family: "Trebuchet MS", sans-serif;
+        }
+
+        .retro-card {
+            background: #fffaf0;
+            border: 3px solid #2d2d2d;
+            box-shadow: 6px 6px 0 #2d2d2d;
+        }
+
+        .retro-btn {
+            background: #ffd447;
+            border: 2px solid #2d2d2d;
+            box-shadow: 3px 3px 0 #2d2d2d;
+            transition: .12s;
+        }
+
+        .retro-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #2d2d2d;
+        }
+
+        .retro-input {
+            background: white;
+            border: 2px solid #2d2d2d;
+            transition: .15s;
+        }
+
+        .retro-input:focus {
+            background: #fff7db;
+            box-shadow: 3px 3px 0 #2d2d2d;
+        }
+
+        .retro-link {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .retro-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen flex items-center justify-center px-6">
+
+    <div class="w-full max-w-lg">
+
+        <div class="retro-card rounded-xl p-8">
+
+            <!-- Header -->
+
+            <div class="text-center mb-8">
+
+                <div
+                    class="mx-auto w-20 h-20 rounded-xl bg-sky-200 border-2 border-black flex items-center justify-center shadow-[4px_4px_0_#2d2d2d]">
+
+                    <i class="ph-fill ph-chat-circle-dots text-4xl text-indigo-600"></i>
+
+                </div>
+
+                <h1 class="text-3xl font-black mt-5">
+                    Welcome Back!
+                </h1>
+
+                <p class="text-gray-600 mt-2">
+                    Sign in to continue chatting.
+                </p>
+
+            </div>
+
+            <!-- Flash Message -->
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+
+            <div class="mb-6 rounded-lg border-2 border-black bg-red-200 px-4 py-3 font-bold text-red-900">
+                <i class="ph-fill ph-warning-circle mr-2"></i>
+                {{ messages[0] }}
+            </div>
+
+            {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+
+            <form action="{{ url_for('auth.login') }}" method="POST" class="space-y-5">
+
+                <div>
+
+                    <label class="block font-bold mb-2">
+                        <i class="ph-fill ph-envelope mr-1"></i>
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        required
+                        placeholder="name@example.com"
+                        class="retro-input w-full rounded-lg px-4 py-3">
+
+                </div>
+
+                <div>
+
+                    <label class="block font-bold mb-2">
+                        <i class="ph-fill ph-lock-key mr-1"></i>
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        required
+                        placeholder="••••••••"
+                        class="retro-input w-full rounded-lg px-4 py-3">
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="retro-btn w-full rounded-lg py-3 font-black text-lg">
+
+                    <i class="ph-fill ph-sign-in mr-2"></i>
+                    Sign In
+
+                </button>
+
+            </form>
+
+            <!-- Divider -->
+
+            <div class="my-8 border-t-2 border-dashed border-black"></div>
+
+            <!-- Register -->
+
+            <div class="text-center">
+
+                <p class="text-gray-700">
+                    New to SocketChat?
+                </p>
+
+                <a href="{{ url_for('auth.register') }}"
+                    class="inline-flex items-center gap-2 mt-3 retro-btn bg-sky-200 rounded-lg px-5 py-2 font-bold">
+
+                    <i class="ph-fill ph-user-plus"></i>
+                    Create Account
+
+                </a>
+
+            </div>
+
+            <!-- Home -->
+
+            <div class="text-center mt-6">
+
+                <a href="{{ url_for('main.index') }}"
+                    class="retro-link inline-flex items-center gap-2">
+
+                    <i class="ph ph-arrow-left"></i>
+                    Back to Home
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

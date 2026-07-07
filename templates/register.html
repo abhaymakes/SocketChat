@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}SocketChat • Register{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-lg mx-auto py-12 px-6">
+
+    <div class="retro-card rounded-xl p-8">
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+
+            <div class="mx-auto w-20 h-20 rounded-xl bg-yellow-300 border-2 border-black flex items-center justify-center shadow-[4px_4px_0_#2d2d2d]">
+                <i class="ph-fill ph-user-plus text-4xl text-orange-600"></i>
+            </div>
+
+            <h1 class="text-3xl font-black mt-5">
+                Join SocketChat
+            </h1>
+
+            <p class="text-gray-600 mt-2">
+                Create your account and start chatting.
+            </p>
+
+        </div>
+
+        <!-- Form -->
+        <form action="{{ url_for('auth.register') }}"
+              method="POST"
+              class="space-y-5">
+
+            <div>
+
+                <label class="block font-bold mb-2">
+                    <i class="ph-fill ph-user mr-1"></i>
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="John Doe"
+                    class="w-full rounded-lg border-2 border-black px-4 py-3 bg-white">
+
+            </div>
+
+            <div>
+
+                <label class="block font-bold mb-2">
+                    <i class="ph-fill ph-envelope mr-1"></i>
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="name@example.com"
+                    class="w-full rounded-lg border-2 border-black px-4 py-3 bg-white">
+
+            </div>
+
+            <div>
+
+                <label class="block font-bold mb-2">
+                    <i class="ph-fill ph-lock-key mr-1"></i>
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    required
+                    placeholder="••••••••"
+                    class="w-full rounded-lg border-2 border-black px-4 py-3 bg-white">
+
+            </div>
+
+            <button
+                type="submit"
+                class="retro-btn w-full rounded-lg py-3 font-black text-lg">
+
+                <i class="ph-fill ph-user-plus mr-2"></i>
+                Create Account
+
+            </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="my-8 border-t-2 border-dashed border-black"></div>
+
+        <!-- Login Link -->
+        <div class="text-center">
+
+            <p class="text-gray-700">
+                Already have an account?
+            </p>
+
+            <a href="{{ url_for('auth.login') }}"
+               class="inline-flex items-center gap-2 mt-3 retro-btn bg-sky-200 rounded-lg px-5 py-2 font-bold">
+
+                <i class="ph-fill ph-sign-in"></i>
+                Login Instead
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

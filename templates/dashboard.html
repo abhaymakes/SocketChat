@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocketChat • Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            background: #f5efe2;
+            background-image: radial-gradient(circle at 1px 1px, #d8c9aa 1px, transparent 0);
+            background-size: 24px 24px;
+            font-family: "Trebuchet MS", sans-serif;
+        }
+
+        .retro-card {
+            background: #fffaf0;
+            border: 3px solid #2d2d2d;
+            box-shadow: 6px 6px 0px #2d2d2d;
+        }
+
+        .retro-btn {
+            background: #ffd447;
+            border: 2px solid #2d2d2d;
+            box-shadow: 3px 3px 0 #2d2d2d;
+            transition: .12s;
+        }
+
+        .retro-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #2d2d2d;
+        }
+
+        .room:hover {
+            background: #fff3d4;
+        }
+
+        .member-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #fff;
+            border: 2px solid #2d2d2d;
+            border-radius: 999px;
+            padding: 2px 8px;
+        }
+
+        .online-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #dcfce7;
+            border: 2px solid #2d2d2d;
+            border-radius: 999px;
+            padding: 2px 8px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: inline-block;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="max-w-7xl mx-auto py-8 px-8">
+
+        <!-- HEADER -->
+        <div class="retro-card rounded-xl p-5 mb-6 flex justify-between items-center">
+
+            <div>
+                <h1 class="text-3xl font-black">
+                    <i class="ph-fill ph-chat-circle-dots text-orange-500"></i>
+                    SocketChat
+                </h1>
+
+                <p class="text-sm text-gray-600">
+                    Welcome back, {{ current_user.name }}
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+
+                <a href="{{ url_for('main.profile') }}"
+                   class="retro-btn bg-sky-200 rounded-lg px-4 py-2 flex items-center gap-2">
+                    <i class="ph-fill ph-user-circle"></i>
+                    Profile
+                </a>
+            
+                <a href="{{ url_for('auth.logout') }}"
+                   class="retro-btn bg-red-300 rounded-lg px-4 py-2 flex items-center gap-2">
+                    <i class="ph-fill ph-sign-out"></i>
+                    Logout
+                </a>
+            
+            </div>
+
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="grid lg:grid-cols-3 gap-6">
+
+            <!-- JOINED ROOMS -->
+            <div class="retro-card rounded-xl p-5">
+
+                <h2 class="font-bold text-xl mb-4">
+                    <i class="ph-fill ph-house"></i>
+                    Joined Rooms
+                </h2>
+
+                {% for room in joined_rooms %}
+
+                <div class="room rounded-lg border-2 border-black p-3 mb-3">
+
+                    <div class="flex justify-between flex-row items-start">
+                        <div class="font-bold">
+                            # {{ room.room_name }}
+                        </div>
+
+                        <div class="flex gap-1 flex-row flex-shrink-0">
+                            <span class="member-count-badge">
+                                <i class="ph-fill ph-users"></i>
+                                {{ member_counts.get(room.id, 0) }}
+                            </span>
+                            {% if online_counts.get(room.id, 0) > 0 %}
+                            <span class="online-count-badge">
+                                <span class="online-dot"></span>
+                                {{ online_counts.get(room.id) }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-sm text-gray-600">
+                        {{ room.creator.name }}
+                    </div>
+
+                    <a href="{{ url_for('room_manager.view_room', room_id=room.id) }}"
+                        class="retro-btn inline-block mt-3 rounded px-3 py-1 text-sm">
+                        Enter
+                    </a>
+
+                </div>
+
+                {% else %}
+                <p class="text-gray-500">You haven't joined any rooms.</p>
+                {% endfor %}
+
+            </div>
+
+            <!-- DISCOVER -->
+            <div class="lg:col-span-2 retro-card rounded-xl p-5">
+
+                <div class="flex justify-between items-center mb-4">
+
+                    <h2 class="font-bold text-xl">
+                        <i class="ph-fill ph-compass"></i>
+                        Discover Rooms
+                    </h2>
+
+                    <input id="roomSearch" placeholder="Search..."
+                        class="border-2 border-black rounded-lg px-3 py-2 bg-yellow-50 w-64">
+
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 h-[512px] overflow-y-auto p-2 ">
+
+                    {% for room in rooms %}
+
+                    <div class="room discover-room border-2 border-black rounded-xl p-4 h-[140px]"
+                        data-name="{{ room.room_name|lower }}">
+
+                        <div class="flex justify-between">
+
+                            <div>
+
+                                <h3 class="font-bold">
+                                    # {{ room.room_name }}
+                                </h3>
+
+                                <div class="text-sm text-gray-600">
+                                    by {{ room.creator.name }}
+                                </div>
+
+                            </div>
+
+                            <div class="flex flex-row items-center gap-1 items-end flex-shrink-0">
+                                <span class="member-count-badge">
+                                    <i class="ph-fill ph-users"></i>
+                                    {% if member_counts is defined %}
+                                    {{ member_counts.get(room.id, 0) | default('0') }}
+                                    {% endif %}
+                                </span>
+                                {% if online_counts is defined %}
+                                {% if online_counts.get(room.id, 0) > 0 %}
+                                <span class="online-count-badge">
+                                    <span class="online-dot"></span>
+                                    {{ online_counts.get(room.id) }}
+                                </span>
+                                {% endif %}
+
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+
+                            {% if room.id in joined_room_ids %}
+
+                            <div class="flex flex-row gap-2">
+
+                                <!-- OPEN ROOM -->
+                                <a href="{{ url_for('room_manager.view_room', room_id=room.id) }}"
+                                    class="retro-btn bg-green-300 rounded-lg px-4 py-2 flex-1 text-center font-bold">
+                                    Open Room
+                                </a>
+
+                                <!-- LEAVE ROOM -->
+                                <form method="POST"
+                                    action="{{ url_for('room_manager.leave_room_route', room_id=room.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to leave this room?');">
+
+                                    <button type="submit"
+                                        class="retro-btn bg-red-300 rounded-lg px-3 py-2 flex items-center justify-center">
+
+                                        <i class="ph-fill ph-sign-out text-lg"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            {% else %}
+
+                            <form method="POST" action="{{ url_for('room_manager.join_room_route', room_id=room.id) }}">
+
+                                <button class="retro-btn rounded-lg px-4 py-2 w-full">
+                                    Join Room
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <hr class="my-8 border-black">
+
+                <h3 class="font-bold text-lg mb-3">
+                    Create Room
+                </h3>
+
+                <form action="{{ url_for('room_manager.create_room') }}" method="POST" class="flex gap-3">
+
+                    <input name="room-name" required placeholder="Room name..."
+                        class="flex-1 border-2 border-black rounded-lg px-3 py-2 bg-white">
+
+                    <button class="retro-btn rounded-lg px-6 font-bold">
+                        Create
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const search = document.getElementById("roomSearch");
+
+        search.addEventListener("input", () => {
+            const value = search.value.toLowerCase();
+
+            document.querySelectorAll(".discover-room").forEach(room => {
+                room.style.display = room.dataset.name.includes(value) ? "" : "none";
+            });
+        });
+    </script>
+
+</body>
+
+</html>
