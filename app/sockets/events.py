@@ -8,15 +8,6 @@ from app.sockets.helpers import get_online_users_in_room, sanitize_message
 
 
 def get_current_socket_user():
-    """Resolve the authenticated user for the current Socket.IO connection.
-
-    flask-socketio keeps a managed Flask session per connection (sid) that is
-    shared across every event on that connection. We store the user id and
-    session_token in it once, at 'connect' time, and re-validate the token
-    against the database on every subsequent event. This means a logout or a
-    concurrent login elsewhere (which rotates session_token) immediately
-    invalidates this socket connection's ability to act as that user.
-    """
     user_id = session.get('socket_user_id')
     token = session.get('socket_session_token')
 
@@ -31,7 +22,6 @@ def get_current_socket_user():
 
 
 def validate_user_and_room(room_id):
-    """Validate user authentication, session, and room membership"""
     user = get_current_socket_user()
     if not user:
         return None, None, {'status': 'error', 'message': 'Authentication required'}, 401
@@ -49,8 +39,6 @@ def validate_user_and_room(room_id):
 
 @socketio.on('connect')
 def handle_connect(auth):
-    """Handle client connection. `auth` is the payload passed to io({ auth: {...} })
-    on the client, e.g. { session_token: '...' }."""
     token = auth.get('session_token') if isinstance(auth, dict) else None
 
     if not token:
@@ -60,7 +48,6 @@ def handle_connect(auth):
     if not user:
         return False
 
-    # Cache identity in the per-connection session for later events.
     session['socket_user_id'] = user.id
     session['socket_session_token'] = token
 
@@ -75,10 +62,8 @@ def handle_connect(auth):
 
 @socketio.on('disconnect')
 def handle_disconnect():
-    """Handle client disconnection"""
     user = get_current_socket_user()
     if user and user.id in online_users:
-        # Notify rooms this user was in
         rooms = online_users[user.id]['rooms'].copy()
         for room_id in rooms:
             emit('user_offline', {
@@ -89,7 +74,6 @@ def handle_disconnect():
 
         del online_users[user.id]
 
-    # Clean up typing status
     if user:
         to_remove = []
         for key in typing_users.keys():
@@ -105,7 +89,6 @@ def handle_disconnect():
 
 @socketio.on('join_room')
 def handle_join_room(data):
-    """Join a room and load history"""
     if not data or not isinstance(data, dict):
         emit('error', {'message': 'Invalid data format'})
         return
@@ -126,11 +109,9 @@ def handle_join_room(data):
         emit('error', error)
         return
     
-    # Join the socket room
     room_str = str(room_id)
     join_room(room_str)
     
-    # Add to online tracking
     if user.id not in online_users:
         online_users[user.id] = {
             'user': user,
@@ -139,22 +120,18 @@ def handle_join_room(data):
         }
     online_users[user.id]['rooms'].add(room_str)
     
-    # Get online users in this room
     online_list = get_online_users_in_room(room_str)
     
-    # Send online users to the client
     emit('online_users', {
         'users': [{'id': uid, 'name': u['user'].name} for uid, u in online_list]
     })
     
-    # Notify others
     emit('user_online', {
         'user_id': user.id,
         'username': user.name,
         'timestamp': datetime.utcnow().isoformat()
     }, room=room_str, include_self=False)
     
-    # Load chat history
     messages = Message.query.filter_by(room_id=room_id)\
         .order_by(Message.created_at.asc())\
         .limit(100).all()
@@ -176,7 +153,6 @@ def handle_join_room(data):
 
 @socketio.on('leave_room')
 def handle_leave_room(data):
-    """Leave a room"""
     if not data or not isinstance(data, dict):
         emit('error', {'message': 'Invalid data format'})
         return
@@ -197,15 +173,12 @@ def handle_leave_room(data):
         emit('error', error)
         return
     
-    # Leave socket room
     room_str = str(room_id)
     leave_room(room_str)
     
-    # Remove from online tracking
     if user.id in online_users:
         online_users[user.id]['rooms'].discard(room_str)
         if not online_users[user.id]['rooms']:
-            # Keep user in online list but without rooms
             online_users[user.id]['last_seen'] = datetime.utcnow()
     
     emit('left_room', {'status': 'ok'})
@@ -213,7 +186,6 @@ def handle_leave_room(data):
 
 @socketio.on('send_message')
 def handle_send_message(data):
-    """Send a message to the room"""
     if not data or not isinstance(data, dict):
         emit('error', {'message': 'Invalid data format'})
         return
@@ -236,7 +208,6 @@ def handle_send_message(data):
         emit('error', error)
         return
     
-    # Validate message
     if not content or len(content) == 0:
         emit('error', {'message': 'Message cannot be empty'})
         return
@@ -245,10 +216,8 @@ def handle_send_message(data):
         emit('error', {'message': 'Message exceeds 512 character limit'})
         return
     
-    # Sanitize message
     content = sanitize_message(content)
     
-    # Create message
     message = Message(
         room_id=room_id,
         user_id=user.id,
@@ -259,7 +228,6 @@ def handle_send_message(data):
     db.session.add(message)
     db.session.commit()
     
-    # Prepare payload
     payload = {
         'id': message.id,
         'room_id': message.room_id,
@@ -270,10 +238,8 @@ def handle_send_message(data):
         'system': False
     }
     
-    # Broadcast to room
     emit('new_message', payload, room=str(room_id))
     
-    # Clear typing if user was typing
     typing_key = f"{user.id}:{room_id}"
     if typing_key in typing_users:
         del typing_users[typing_key]
@@ -323,7 +289,6 @@ def handle_typing(data):
 
 @socketio.on('stop_typing')
 def handle_stop_typing(data):
-    """Stop typing indicator"""
     if not data or not isinstance(data, dict):
         return
     
